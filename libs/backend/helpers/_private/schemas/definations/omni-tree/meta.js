@@ -181,7 +181,7 @@ const get = async (schemas, req, extra) => {
                             }
                         }
                     }, val(extra, 'draft.assignedBy', {}))),
-                    "assignedTo":req.helpers.json.merge({
+                    "assignedTo": req.helpers.json.merge({
                         "type": "arrayList",
                         "configs": {
                             "mongodb": {
@@ -196,7 +196,7 @@ const get = async (schemas, req, extra) => {
                                     "enable": true,
                                     "value": `[]`
                                 },
-                                "validate":`{
+                                "validate": `{
                                     validator(arr) {
                                         if (!Array.isArray(arr)){
                                             return false;
