@@ -9,4 +9,5 @@ exports.boolean = require('./boolean');
 exports.objectId = require('./object-id');
 exports.paragraph = require('./paragraph');
 exports.stringKey = require('./string-key');
+exports.arrayList = require('./array-list');
 exports.timestampsList = require('./timestamps-list');

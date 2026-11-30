@@ -3,7 +3,7 @@ const compile = async (rval, map, data, appConfig, req, res, next) => {
         for(const a in data){
             let mapval = [...map, a];
             let item = data[a];
-            if(item && item.___type){
+            if(item && item.___type || item.type){
                 rval[mapval.join('.')] = true
             }else{
                 rval = await compile(rval, mapval, item, appConfig, req, res, next)

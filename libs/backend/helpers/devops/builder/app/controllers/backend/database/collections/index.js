@@ -13,6 +13,21 @@ const doRequire = (url, noRequire) => {
     }
 }
 
+const arrayList = async (rval, config, name, schemaData, appConfig, req, res, next) => {
+    let node = chelpers.getName(name, config, req, res, next);
+    let type = req.helpers.json.val(config, 'configs.mongodb.type', false);
+
+    if(type && node){
+         rval.nodes = rval.nodes || {};
+         rval.nodes[name] = config;
+        //rval = chelpers.setNode(rval, config, name, config, req, res, next);
+    }
+
+    debugger;
+
+    return rval;
+}
+
 const list = async (rval, config, name, schemaData, appConfig, req, res, next) => {
     let childs = req.helpers.json.copy(config);
         childs.schema = req.helpers.json.val(config, 'childs', {});
