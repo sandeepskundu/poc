@@ -63,38 +63,6 @@ const get = async (schemas, req, extra) => {
                 "type": "nested",
                 "configs": {},
                 "childs": {
-                    "type": {
-                        "type": "arrayList",
-                        "configs": {
-                            "mongodb": {
-                                type: `[{
-                                    type:mdb.Types.ObjectId,
-                                }]`,
-                                "required": {
-                                    "value": false,
-                                    "enable": false,
-                                },
-                                "default": {
-                                    "enable": true,
-                                    "value": `[]`
-                                },
-                                "validate":`{
-                                    validator(arr) {
-                                        if (!Array.isArray(arr)){
-                                            return false;
-                                        }
-
-                                        if(arr.length === 0 || arr.length <= 10){
-                                            return true
-                                        }
-
-                                        return false;
-                                    },
-                                    message:"draft.linkTo must contain between 0 and 10 valid ObjectIds.",
-                                }`
-                            }
-                        }
-                    },
                     "status": (req, req.helpers.json.merge(await enums(req, ['onmiTree.draft.defaults'], ''), val(extra, 'schema.action', {}))),
                     "submittedAt": req.helpers.json.merge({
                         "type": `date`,
@@ -213,17 +181,38 @@ const get = async (schemas, req, extra) => {
                             }
                         }
                     }, val(extra, 'draft.assignedBy', {}))),
-                    "assignedTo": await schemas.universal.mongoId(req, req.helpers.json.merge({
+                    "assignedTo":req.helpers.json.merge({
+                        "type": "arrayList",
                         "configs": {
                             "mongodb": {
-                                "unique": false,
+                                type: `[{
+                                    type:mdb.Types.ObjectId,
+                                }]`,
                                 "required": {
                                     "value": false,
-                                    "enable": false
+                                    "enable": false,
                                 },
+                                "default": {
+                                    "enable": true,
+                                    "value": `[]`
+                                },
+                                "validate":`{
+                                    validator(arr) {
+                                        if (!Array.isArray(arr)){
+                                            return false;
+                                        }
+
+                                        if(arr.length === 0 || arr.length <= 10){
+                                            return true
+                                        }
+
+                                        return false;
+                                    },
+                                    message:"draft.linkTo must contain between 0 and 10 valid ObjectIds.",
+                                }`
                             }
                         }
-                    }, val(extra, 'draft.assignedTo', {}))),
+                    }, val(extra, 'draft.assignedTo', {})),
                     "assigneeComment": await schemas.universal.text.title(req, req.helpers.json.merge({
                         "configs": {
                             "mongodb": {
