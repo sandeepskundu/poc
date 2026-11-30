@@ -33,9 +33,8 @@ const mergeAssignedTo = async (old, list, req, res, next) => {
 }
 
 const merge = async (old, data, req, res, next) => {
-    let ad = req.helpers.session.auth.authDetails(req, res);
     let assignedTo = req.helpers.json.get(data, 'assignedTo', '');
-        data = req.helpers.json.merge(data, await createValues(data, req, res, next));
+        data = await createValues(data, req, res, next);
         //data = req.helpers.json.merge(data, await assignerValues(data, req, res, next));
 
     if(assignedTo){
