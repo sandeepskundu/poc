@@ -9,6 +9,14 @@ const removeDuplicate = (arg) => {
     }
 }
 
+const merge = (a, b) => {
+    if(a && dT.is(a, 'list') && b && dT.is(b, 'list')){
+        return removeDuplicate([...a, ...b]);
+    }
+
+    return a;
+}
+
 const toIndexJson = (arr = [], config = {}) => {
     if(arr && dT.is(arr, 'list') && arr.length > 0){  
 
@@ -80,6 +88,7 @@ const sortByOrder = (arr, orders, options) => {
 
 
 exports.has = require('./has');
+exports.merge = merge;
 exports.sortByOrder = sortByOrder;
 exports.toIndexJson = toIndexJson;
 exports.removeDuplicate = removeDuplicate;

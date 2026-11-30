@@ -79,8 +79,6 @@ module.exports = async (config) => {
                     res.header('Content-Type', 'application/json');
                 }
 
-                
-
                 hygiene.req(req);
                 await session.init(req, res, next);
                 req.headers = await token.set(req.headers, req, {}); // This will be remove on later stage,

@@ -1043,17 +1043,17 @@ const findNodeByValue = (tree, targetValue, config = {}) => {
 const add = (path, value, obj = {}) => {
     if (value === undefined) {
         return {
-            data:obj,
-            valid:false,
-            code:'VALUE_UNDEFINED'
+            data: obj,
+            valid: false,
+            code: 'VALUE_UNDEFINED'
         }
     }
 
     if (typeof path !== 'string' || path.trim() === '') {
         return {
-            data:obj,
-            valid:false,
-            code:'INVALID_PATH'
+            data: obj,
+            valid: false,
+            code: 'INVALID_PATH'
         }
     }
 
@@ -1176,6 +1176,23 @@ const removeWrapperKeys = (data, options = {}) => {
     return cleaned;
 };
 
+const toDotPaths = (obj, prefix = '', out = {}) => {
+
+    if(dT.is(obj, 'object') && length(obj) > 0){
+        obj = JSON.parse(JSON.stringify(obj));
+    }
+
+    for (const [key, val] of Object.entries(obj || {})) {
+        const path = prefix ? `${prefix}.${key}` : key;
+        if (dT.is(val, 'object') && length(val) > 0) {
+            toDotPaths(val, path, out);
+        } else {
+            out[path] = val;
+        }
+    }
+    return out;
+}
+
 exports.is = is;
 exports.map = map;
 exports.set = set;
@@ -1198,6 +1215,7 @@ exports.prepair = prepair;
 exports.allkeys = allkeys;
 exports.asProps = asProps;
 exports.isEqual = isEqual;
+exports.toDotPaths = toDotPaths;
 exports.getByLength = getByLength;
 exports.allkeysList = allkeysList;
 exports.toIndexTree = toIndexTree;
