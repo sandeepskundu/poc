@@ -1,3 +1,4 @@
+const meta = require('./meta');
 const utils = process.aioBeLibs('helpers/_private/utils');
 
 const get = async (name, schemas, req, extra) => {
@@ -9,6 +10,7 @@ const get = async (name, schemas, req, extra) => {
                 "name":name
             },
             "schema":{
+                "meta":await meta.get(schemas, req, req.helpers.json.get(extra, 'meta', {})),
                 "value":await schemas.universal.mixed(req, req.helpers.json.merge({
                     "configs":{
                         "mongodb":{

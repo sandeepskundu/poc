@@ -13,6 +13,7 @@ let map = {
     contact:require('./contact'),
     country:require('./country'),
     address:require('./address'),
+    onmiTree:require('./omni-tree'),
     employment:require('./employment'),
     appConfigs:require('./app-configs'),
 }
