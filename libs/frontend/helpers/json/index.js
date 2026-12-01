@@ -1193,6 +1193,14 @@ const toDotPaths = (obj, prefix = '', out = {}) => {
     return out;
 }
 
+const lean = (obj) => {
+    if(dT.is(obj, 'object') && length(obj) > 0){
+        return JSON.parse(JSON.stringify(obj));
+    }
+
+    return obj;
+}
+
 exports.is = is;
 exports.map = map;
 exports.set = set;
@@ -1201,6 +1209,7 @@ exports.keys = keys;
 exports.get = value;
 exports.val = value;
 exports.copy = copy;
+exports.lean = lean;
 exports.enums = enums;
 exports.empty = empty;
 exports.merge = merge;
