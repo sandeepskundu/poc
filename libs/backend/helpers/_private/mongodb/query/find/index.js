@@ -57,7 +57,7 @@ const lean = (req, obj) => {
     return obj;
 }
 
-const getDocByQuery = async (query, config, model, req, res, next) => {
+const getDocByQuery = async (query, config, model, req, res, next, sort) => {
     let data = null;
 
     try {
@@ -79,7 +79,7 @@ const getDocByQuery = async (query, config, model, req, res, next) => {
                 }
             }
         }else{
-            let docs = await model.find(query);
+            let docs = await model.find(query).sort(sort || {});
 
             if(docs && docs.length > 0){
                 data = {
@@ -206,3 +206,4 @@ exports.init = init;
 exports.byQuery = byQuery;
 exports.refined = refined;
 exports.getByMap = getByMap;
+exports.getDocByQuery = getDocByQuery;
