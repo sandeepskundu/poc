@@ -26,8 +26,8 @@ const updateBulk = async (saved, updates, node, model, collname, req, res, next)
         rval.data = [...slist, ...li];
 
         if (rval.valid && saved.valid) {
-            await treeAuditLogs(slist, 'MERGE_CREATE', model, collname, req, res, next);
-            await treeAuditLogs(li, 'MERGE_UPDATE', model, collname, req, res, next, snapshots);
+            await treeAuditLogs(slist, 'MERGE-CREATE', model, collname, req, res, next);
+            await treeAuditLogs(li, 'MERGE-UPDATE', model, collname, req, res, next, snapshots);
             return rval;
         }
 

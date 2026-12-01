@@ -8,11 +8,11 @@ const defaults = [
         label:'Update',
         desc:"A single node's key, name, summary, description, value, or extend was modified."
     }, {
-        id:"BATCH_CREATE",
+        id:"BATCH-CREATE",
         label:"Batch create",
         desc:"Multiple nodes were created together in a single atomic batch request."
     }, {
-        id:"BATCH_UPDATE",
+        id:"BATCH-UPDATE",
         label:"Batch update",
         desc:"Multiple nodes were updated together in a single atomic batch request."
     }, {
@@ -24,7 +24,7 @@ const defaults = [
         label:"Merge",
         desc:"Changes from a source tree (e.g., UAT) were promoted/merged into a target tree (e.g., Prod)."
     }, {
-        id:"MERGE_CREATE",
+        id:"MERGE-CREATE",
         label:"Merge",
         desc:"Changes from a source tree (e.g., UAT) were promoted/merged into a target tree (e.g., Prod)."
     }, {
@@ -32,7 +32,7 @@ const defaults = [
         label:"Soft delete",
         desc:"DELETE /api/nodes/:id	A node and its descendants were moved to the Trash (extend.lifecycle.isDeleted = true)."
     }, {
-        id:"SOFT_DELETE",
+        id:"SOFT-DELETE",
         label:"Soft delete",
         desc:"DELETE /api/nodes/:id	A node and its descendants were moved to the Trash (extend.lifecycle.isDeleted = true)."
     }, {
@@ -40,15 +40,23 @@ const defaults = [
         label:"Restore",
         desc:"A soft-deleted node and its descendants were restored from the Trash (isDeleted = false)."
     }, {
-        id:"DRAFT_SUBMIT",
+        id:"DRAFT-SUBMIT",
         label:"Draft submit",
         desc:"(Maker–Checker) A user proposed a new value (extend.lifecycle.pendingValue) waiting for admin approval."
     }, {
-        id:"DRAFT_APPROVE",
+        id:"DRAFT-APPROVED",
         label:"Draft approve",
         desc:"(Maker–Checker) An admin approved the pending draft, promoting pendingValue into the live value."
     }, {
-        id:'DRAFT_ASSIGNED',
+        id:"PUBLISHED",
+        label:"Published",
+        desc:"(Maker–Checker) An admin approved the pending draft, promoting pendingValue into the live value."
+    }, {
+        id:"DRAFT-REJECTED",
+        label:"Draft approve",
+        desc:"(Maker–Checker) An admin approved the pending draft, promoting pendingValue into the live value."
+    }, {
+        id:'DRAFT-ASSIGNED',
         label:"Draft assigned",
         desc:"(Maker–Checker) An admin approved the pending draft, promoting pendingValue into the live value."
     }, {
@@ -56,7 +64,7 @@ const defaults = [
         label:"Rollback",
         desc:"A single node was reverted back to an older state from its audit history."
     }, {
-        id:"RELEASE_RESTORE",
+        id:"RELEASE-RESTORE",
         label:"Release restore",
         desc:"An entire tree was rolled back to a tagged release snapshot (e.g., v1.0.0)."
     }, {

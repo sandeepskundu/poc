@@ -29,7 +29,7 @@ const init = async (req, res, next) => {
         let status = req.helpers.json.get(updates, '_meta.draft.status', '');
         let submittedBy = req.helpers.json.get(updates, '_meta.draft.submittedBy', '').toString();
 
-        if (status === 'APPROVAL_PENDING' && (submittedBy != ad.userId) && 1 === 2) {
+        if ((status === 'APPROVAL_PENDING') && (submittedBy != ad.userId) && 1 === 2) {
             return req.helpers.express.response.getRespByCode(400, req, res, next, {
                 "status": {},
                 "error": {
@@ -47,7 +47,7 @@ const init = async (req, res, next) => {
 
                 curr = await req.helpers.mongoose.docHelpers.addRuntime(curr, mconfig, model, req, res);
 
-                treeAudit.log.create.init(curr._id, 'DRAFT_SUBMIT', doc, curr, req, res, true);
+                treeAudit.log.create.init(curr._id, 'DRAFT-SUBMIT', doc, curr, req, res, true);
 
                 return req.helpers.express.response.getRespByCode(200, req, res, next, {
                     data:req.helpers.json.lean(curr)

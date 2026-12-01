@@ -27,7 +27,7 @@ const init = async (req, res, next) => {
         let updates = req.helpers.json.copy(doc.toObject());
         let status = req.helpers.json.get(updates, '_meta.draft.status', '')
 
-        if (status != 'APPROVAL_PENDING') {
+        if (status != 'APPROVAL-PENDING') {
             return req.helpers.express.response.getRespByCode(400, req, res, next, {
                 "status": {},
                 "error": {
@@ -45,7 +45,7 @@ const init = async (req, res, next) => {
 
                 curr = await req.helpers.mongoose.docHelpers.addRuntime(curr, mconfig, model, req, res);
 
-                treeAudit.log.create.init(curr._id, 'DRAFT_ASSIGNED', doc, curr, req, res, true)
+                treeAudit.log.create.init(curr._id, 'DRAFT-ASSIGNED', doc, curr, req, res, true)
 
                 return req.helpers.express.response.getRespByCode(200, req, res, next, {
                     data:req.helpers.json.lean(curr)

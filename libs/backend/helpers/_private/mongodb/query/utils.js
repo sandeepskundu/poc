@@ -82,7 +82,7 @@ const deleteById = async (list, model, soft, req, res) => {
 
         for (let a of li) {
             if (soft) {
-                treeAudit.log.create.init(a._id, 'SOFT_DELETE', a, { ...a, ...set }, req, res);
+                treeAudit.log.create.init(a._id, 'SOFT-DELETE', a, { ...a, ...set }, req, res);
             } else {
                 treeAudit.log.create.init(a._id, 'DELETE', null, a, req, res);
             }

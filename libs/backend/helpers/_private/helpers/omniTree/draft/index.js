@@ -4,7 +4,7 @@ const createValues = async (data, req, res, next) => {
     return {
         submittedBy:ad.userId,
         submittedAt:new Date(),
-        status:'APPROVAL_PENDING',
+        status:'APPROVAL-PENDING',
         details:data.details || {},
         submitterComment:req.helpers.json.get(data, 'comment', '')
     }
@@ -71,8 +71,36 @@ const assigne = async (doc, data, req, res, next) => {
     doc._meta.draft = await removeDupAssigned(req.helpers.json.merge(draft, ndoc), req, res);
     
     return doc;
-}
+};
+
+const approve = async (doc, data, req, res, next) => {
+        doc._meta = doc._meta || {};
+
+    let status = req.helpers.json.get(data, 'status', '');
+    let ad = req.helpers.session.auth.authDetails(req, res);
+    let draft = req.helpers.json.get(doc, '_meta.draft', {});
+    let rval = {
+        status:status,
+        approvedBy:ad.userId,
+        approvedAt:new Date(),
+        approverComment:req.helpers.json.get(data, 'comment', '')
+    }
+
+    if(status === 'DRAFT-REJECTED'){
+        doc._meta.draft = req.helpers.json.merge(draft, rval);
+    }
+
+    if(status === 'PUBLISHED'){
+        let details = req.helpers.json.get(draft, 'details', {});
+            doc._meta.draft = req.helpers.json.merge(draft, rval);
+            doc._meta.draft.details = {};
+            doc = req.helpers.json.merge(doc, details);
+    }
+
+    return doc;
+};
 
 exports.merge = merge;
 exports.create = create;
+exports.approve = approve;
 exports.assigne = assigne;
