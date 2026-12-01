@@ -13,7 +13,8 @@ const map = {
     'details/v1/byId/update':require('./details_v1_byId_update'), // router.patch('/nodes/:id', treeController.updateNode);
     'details/v1/move/create':require('./details_v1_move_create'), // router.patch('/nodes/:id/move', treeController.moveNode);
     'details/v1/clone/create':require('./details_v1_clone_create'), // router.post('/nodes/:id/clone', treeController.cloneSubtree);
-    'details/v1/draft/create':require('./details_v1_draft_create')
+    'details/v1/draft/create':require('./details_v1_draft_create'), // router.post('/nodes/:id/draft', treeController.submitDraft);
+    'details/v1/draftAssigne/create':require('./details_v1_draftAssigne_create')
 };
 
 exports.get = async (name, req, extend, list, globalConf) => {

@@ -6,4 +6,5 @@ exports.draft = require('./draft');
 exports.import = require('./import');
 exports.treeById = require('./treeById');
 exports.childById = require('./childById');
-exports.mergeTreeById = require('./mergeTreeById')
+exports.draftAssigne = require('./draftAssigne');
+exports.mergeTreeById = require('./mergeTreeById');

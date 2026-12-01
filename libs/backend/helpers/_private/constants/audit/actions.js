@@ -48,6 +48,10 @@ const defaults = [
         label:"Draft approve",
         desc:"(Maker–Checker) An admin approved the pending draft, promoting pendingValue into the live value."
     }, {
+        id:'DRAFT_ASSIGNED',
+        label:"Draft assigned",
+        desc:"(Maker–Checker) An admin approved the pending draft, promoting pendingValue into the live value."
+    }, {
         id:"ROLLBACK",
         label:"Rollback",
         desc:"A single node was reverted back to an older state from its audit history."

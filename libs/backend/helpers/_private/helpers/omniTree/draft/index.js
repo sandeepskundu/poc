@@ -5,6 +5,7 @@ const createValues = async (data, req, res, next) => {
         submittedBy:ad.userId,
         submittedAt:new Date(),
         status:'APPROVAL_PENDING',
+        details:data.details || {},
         submitterComment:req.helpers.json.get(data, 'comment', '')
     }
 };
@@ -18,7 +19,6 @@ const assignerValues =  async (data, req, res, next) => {
         return {
             assignedBy:ad.userId,
             assignedAt:new Date(),
-            status:'APPROVAL_PENDING',
             assignerComment:req.helpers.json.get(data, 'comment', '')
         }
     };
@@ -32,27 +32,16 @@ const mergeAssignedTo = async (old, list, req, res, next) => {
     return old;
 }
 
-const merge = async (old, data, req, res, next) => {
-    let assignedTo = req.helpers.json.get(data, 'assignedTo', '');
-        data = await createValues(data, req, res, next);
-        //data = req.helpers.json.merge(data, await assignerValues(data, req, res, next));
-
-    if(assignedTo){
-        if(req.helpers.data.type.is(assignedTo, 'string')){
-            //old = await mergeAssignedTo(old, [assignedTo], req, res, next);
-        }
-
-        if(req.helpers.data.type.is(assignedTo, 'list')){
-            //old = await mergeAssignedTo(old, assignedTo, req, res, next);
-        }
-
-        delete data.assignedTo;
-    }
-
-    let rval = req.helpers.json.merge(old, data);
-        rval.assignedTo = req.helpers.array.removeDuplicate(JSON.parse(JSON.stringify(rval.assignedTo || [])));
+const removeDupAssigned = async (rval, req, res) => {
+    rval.assignedTo = req.helpers.array.removeDuplicate(JSON.parse(JSON.stringify(rval.assignedTo || [])));
 
     return rval;
+}
+
+const merge = async (old, data, req, res, next) => {
+    data = await createValues(data, req, res, next);
+
+    return await removeDupAssigned(req.helpers.json.merge(old, data), req, res);
 }
 
 const create = async (doc, data, req, res, next) => {
@@ -63,5 +52,27 @@ const create = async (doc, data, req, res, next) => {
     return doc;
 }
 
+const assigne = async (doc, data, req, res, next) => {
+    let ndoc = await assignerValues(data, req, res, next);
+    let draft = req.helpers.json.get(doc, '_meta.draft', {});   
+    let assignedTo = req.helpers.json.get(data, 'assignedTo', '');
+
+    if(assignedTo){
+        if(req.helpers.data.type.is(assignedTo, 'string')){
+            draft = await mergeAssignedTo(draft, [assignedTo], req, res, next);
+        }
+
+        if(req.helpers.data.type.is(assignedTo, 'list')){
+            draft = await mergeAssignedTo(draft, assignedTo, req, res, next);
+        }
+    }
+
+    doc._meta = doc._meta || {};
+    doc._meta.draft = await removeDupAssigned(req.helpers.json.merge(draft, ndoc), req, res);
+    
+    return doc;
+}
+
 exports.merge = merge;
 exports.create = create;
+exports.assigne = assigne;

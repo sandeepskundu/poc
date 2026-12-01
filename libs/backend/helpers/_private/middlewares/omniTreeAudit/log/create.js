@@ -8,10 +8,14 @@ const addRuntime = async (docs, model, req, res) => {
     return rval;
 }
 
-const init = async (id, actionName, previous, current, req, res) => {
+const init = async (id, actionName, previous, current, req, res, overwriteActions) => {
     let action = await helpers.getAction(req, actionName, res);
     let enable = req.helpers.json.get(req, 'runtime.model.config.audit.enable', false);
     let apiDisabled = req.helpers.json.get(req, 'runtime.validationConfig.audit.disable', false);
+
+    if(overwriteActions && actionName){
+        action = actionName;
+    }
 
     if(enable && !apiDisabled){
         let model = await helpers.getModel(req, res);

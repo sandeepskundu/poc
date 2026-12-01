@@ -47,7 +47,7 @@ const init = async (req, res, next) => {
 
                 curr = await req.helpers.mongoose.docHelpers.addRuntime(curr, mconfig, model, req, res);
 
-                treeAudit.log.create.init(curr._id, 'DRAFT_SUBMIT', doc, curr, req, res)
+                treeAudit.log.create.init(curr._id, 'DRAFT_SUBMIT', doc, curr, req, res, true);
 
                 return req.helpers.express.response.getRespByCode(200, req, res, next, {
                     data:req.helpers.json.lean(curr)
@@ -63,7 +63,6 @@ const init = async (req, res, next) => {
     }
 
     return req.helpers.express.response.noResult(req, res, next, {});
-
 }
 
 exports.init = init;
