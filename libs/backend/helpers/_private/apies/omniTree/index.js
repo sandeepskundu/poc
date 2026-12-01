@@ -16,7 +16,8 @@ const map = {
     'details/v1/draft/create':require('./details_v1_draft_create'), // router.post('/nodes/:id/draft', treeController.submitDraft);
     'details/v1/draftAssigne/create':require('./details_v1_draftAssigne_create'),
     'details/v1/draftApprove/create':require('./details_v1_draftApprove_create'), //router.post('/nodes/:id/approve', treeController.approveDraft);
-    'details/v1/historyById/fetch':require('./details_v1_historyById_fetch')
+    'details/v1/historyById/fetch':require('./details_v1_historyById_fetch'), // router.get('/nodes/:id/history', treeController.getNodeHistory);
+    'details/v1/rollback/create':require('./details_v1_rollback_create')
 };
 
 exports.get = async (name, req, extend, list, globalConf) => {

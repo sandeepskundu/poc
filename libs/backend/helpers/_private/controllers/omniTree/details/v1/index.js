@@ -4,6 +4,7 @@ exports.move = require('./move');
 exports.clone = require('./clone');
 exports.draft = require('./draft');
 exports.import = require('./import');
+exports.rollback = require('./rollback');
 exports.treeById = require('./treeById');
 exports.childById = require('./childById');
 exports.historyById = require('./historyById');

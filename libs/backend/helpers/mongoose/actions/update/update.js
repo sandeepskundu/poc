@@ -1,3 +1,5 @@
+const treeAudit = process.aioBeLibs('helpers/_private/middlewares/omniTreeAudit');
+
 const value = async (rval, data, name, config, model, docConfig, req, res, next) => {
     let c = '__NO_VALUE__';
     let from = req.helpers.json.val(config, 'value.from');
@@ -246,13 +248,12 @@ const updateDoc = async (rval, isList, arg, doc, model, docConfig, req, res, nex
             }
         };
 
-        const rdoc = req.helpers.json.merge(dddump, ddoc);
-
         try{
             await model.updateOne({_id:doc._id}, ddoc, {runValidators:true});
-            rval = await req.helpers.mongoose.docHelpers.error.set(rval, false, rdoc, docConfig, model, isList, req, res, next);
+            treeAudit.log.create.init(doc._id, 'UPDATE', dddump, ddoc, req, res);
+            rval = await req.helpers.mongoose.docHelpers.error.set(rval, false, req.helpers.json.merge(dddump, ddoc), docConfig, model, isList, req, res, next);
         }catch (err){
-            rval = await req.helpers.mongoose.docHelpers.error.set(rval, err, rdoc, docConfig, model, isList, req, res, next);
+            rval = await req.helpers.mongoose.docHelpers.error.set(rval, err, req.helpers.json.merge(dddump, ddoc), docConfig, model, isList, req, res, next);
         }
 
     return rval;
