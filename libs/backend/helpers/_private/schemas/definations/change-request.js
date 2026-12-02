@@ -9,7 +9,7 @@ const get = async (name, schemas, req, extra) => {
                 "name": name
             },
             "schema": {
-                "rootId": await schemas.universal.mongoId(req, req.helpers.json.merge({
+                "nodeId": await schemas.universal.mongoId(req, req.helpers.json.merge({
                     "configs": {
                         "mongodb": {
                             //index:true,
@@ -19,7 +19,7 @@ const get = async (name, schemas, req, extra) => {
                             }
                         }
                     }
-                }, val(extra, 'schema.rootId', {}))),
+                }, val(extra, 'schema.nodeId', {}))),
 
                 "description": await schemas.universal.text.title(req, req.helpers.json.merge({
                     "configs": {
@@ -83,16 +83,14 @@ const get = async (name, schemas, req, extra) => {
                     "type": "arrayList",
                     "configs": {
                         "mongodb": {
-                            type: `[{
-                                type:mdb.Types.Mixed,
-                            }]`,
+                            "type":`[mdb.Types.Mixed]`,
                             "required": {
                                 "value": true,
                                 "enable": true,
                             }
                         }
                     }
-                }, val(extra, 'draft.nodesSnapshot', {})),
+                }, val(extra, 'schema.nodesSnapshot', {})),
 
                 "compiledSnapshot": await schemas.universal.object(req, req.helpers.json.merge({
                     "configs": {

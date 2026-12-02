@@ -6,3 +6,4 @@ exports.clone = require('./clone');
 exports.rollback = require('./rollback');
 exports.breadcrumb = require('./breadcrumb');
 exports.mergeTreeById = require('./mergeTreeById');
+exports.changeRequest = require('./change-request');

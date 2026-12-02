@@ -10,4 +10,5 @@ exports.childById = require('./childById');
 exports.historyById = require('./historyById');
 exports.draftApprove = require('./draftApprove');
 exports.draftAssigne = require('./draftAssigne');
+exports.changeRequest = require('./changeRequest');
 exports.mergeTreeById = require('./mergeTreeById');

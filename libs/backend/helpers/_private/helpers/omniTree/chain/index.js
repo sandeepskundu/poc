@@ -82,12 +82,21 @@ const getChilds = async (req, res, mapId, deleted, depthField) => {
         lookup.depthField = (typeof depthField === 'string')?depthField:'relativeDepth';
     }
 
+    const match = (() => {
+        let rval = {
+            _id:new req.mdb.db.Types.ObjectId(mapId)
+        }
+
+        if(deleted !== 'all'){
+            rval._deleted = (deleted?1:0);
+        }
+
+        return rval;
+    })();
+
     if (!cache[mapId]) {
         const [result] = await model.aggregate([{
-            $match: {
-                _deleted:deleted?1:0,
-                _id:new req.mdb.db.Types.ObjectId(mapId)
-            }
+            $match:match
         }, {
             $graphLookup:lookup
         }]);
