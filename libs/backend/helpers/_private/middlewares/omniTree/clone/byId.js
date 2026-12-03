@@ -5,7 +5,7 @@ const isMapIdValid = async (model, mapId, deleted, req, res, next) => {
     if (mapId) {
         let qp = { _id: mapId }
 
-        if (typeof deleted != undefined) {
+        if (typeof deleted !== undefined) {
             qp._deleted = deleted;
         }
 
@@ -16,6 +16,9 @@ const isMapIdValid = async (model, mapId, deleted, req, res, next) => {
 }
 
 const validateChangeRequest = async (docs, req, res, next) => {
+    let mconfig = req.helpers.json.get(req, 'runtime.model.config', {});
+    let model = req.helpers.json.get(req, 'runtime.model.instance', false);
+    let getDocById = async (id) => { return await model.findOne({_id:id, _deleted:0})}
     let rval = {
         valid:true,
         data:{
@@ -29,10 +32,6 @@ const validateChangeRequest = async (docs, req, res, next) => {
         let docId = req.helpers.json.get(doc, '_id', '');
         let crId = req.helpers.json.get(doc, 'crId', '');
         let docMapId = req.helpers.json.get(doc, 'mapId', '');
-        let mconfig = req.helpers.json.get(req, 'runtime.model.config', {});
-        let model = req.helpers.json.get(req, 'runtime.model.instance', false);
-        let getDocById = async (id) => { return await model.findOne({_id:id, _deleted:0})}
-
         let ndoc = await getDocById(docId);
 
         if(ndoc){
@@ -71,7 +70,7 @@ const validateChangeRequest = async (docs, req, res, next) => {
             rval.valid = false;
         }
 
-        item = req.helpers.mongoose.docHelpers.transform.start(item, {}, mconfig, model, req, res, next);
+        item = await req.helpers.mongoose.docHelpers.transform.start(item, {}, mconfig, model, req, res, next);
         rval.data.body.push(item);
     }
 
@@ -84,7 +83,7 @@ const init = async (req, res, next) => {
     let mconfig = req.helpers.json.get(req, 'runtime.model.config', {});
     let model = req.helpers.json.get(req, 'runtime.model.instance', false);
 
-    if (id === mapId) {
+    if (id && mapId && id === mapId) {
         return req.helpers.express.response.getRespByCode(400, req, res, next, {
             error: {
                 description: "Id and mapId can have same value to move the selected item."
@@ -127,7 +126,7 @@ const init = async (req, res, next) => {
                         pId = mapId;
                     } else {
                         if (n.mapId) {
-                            pId = idsMap.get(String(n.mapId))
+                            pId = String(n.mapId)
                         }
                     }
                 }else {
