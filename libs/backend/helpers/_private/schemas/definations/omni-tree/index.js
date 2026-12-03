@@ -31,6 +31,16 @@ const get = async (name, schemas, req, extra) => {
                         }
                     }
                 }, val(extra, 'schema.details', {}))),
+                "crId":await schemas.universal.mongoId(req, req.helpers.json.merge({ // Change request ID.
+                    "configs":{
+                        "mongodb":{
+                            "unique":false,
+                            "required": {
+                                "enable":true
+                            }
+                        }
+                    }
+                }, val(extra, 'schema.crId', {}))),
                 "mapId":await schemas.universal.mongoId(req, req.helpers.json.merge({
                     "configs":{
                         "mongodb":{

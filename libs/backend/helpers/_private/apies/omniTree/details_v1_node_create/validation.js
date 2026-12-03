@@ -13,6 +13,7 @@ module.exports = async (req, routeConf, globalConf) => {
             "body":await validate.compile.body({
                 "key":await validate.key(req, {}),
                 "name":await validate.name(req, {}),
+                "crId":await validate.crId(req, {}),
                 "value":await validate.value(req, {}),
                 "mapId":await validate.mapId(req, {}),
                 "details":await validate.details(req, {}),

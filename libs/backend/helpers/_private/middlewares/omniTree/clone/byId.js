@@ -15,6 +15,69 @@ const isMapIdValid = async (model, mapId, deleted, req, res, next) => {
     }
 }
 
+const validateChangeRequest = async (docs, req, res, next) => {
+    let rval = {
+        valid:true,
+        data:{
+            body:[]
+        }
+    };
+
+    for(let item of docs){
+        let valid = true;
+        let doc = req.helpers.json.lean(item);
+        let docId = req.helpers.json.get(doc, '_id', '');
+        let crId = req.helpers.json.get(doc, 'crId', '');
+        let docMapId = req.helpers.json.get(doc, 'mapId', '');
+        let mconfig = req.helpers.json.get(req, 'runtime.model.config', {});
+        let model = req.helpers.json.get(req, 'runtime.model.instance', false);
+        let getDocById = async (id) => { return await model.findOne({_id:id, _deleted:0})}
+
+        let ndoc = await getDocById(docId);
+
+        if(ndoc){
+            let isvalid = await helpers.changeRequest.isValid(crId, ndoc, req, res, next);
+
+            if(!isvalid.valid){
+                valid = (valid?false:false)
+                item.key = {
+                    "error": true,
+                    "valid": false,
+                    "value": item.key ?? '',
+                    "message":req.helpers.json.get(isvalid, 'error.description'),
+                }
+            }
+        }
+
+        if(docMapId){
+            let nMapDoc = await getDocById(docMapId);
+
+            if(nMapDoc){
+                let isvalid = await helpers.changeRequest.validateMapDoc(crId, nMapDoc, req, res, next);
+
+                if(!isvalid.valid){
+                    valid = (valid?false:false);
+                    item.mapId = {
+                        "error": true,
+                        "valid": false,
+                        "value":item.mapId ?? '',
+                        "message":req.helpers.json.get(isvalid, 'error.description'),
+                    }
+                }
+            }
+        }
+
+        if(rval.valid && !valid){
+            rval.valid = false;
+        }
+
+        item = req.helpers.mongoose.docHelpers.transform.start(item, {}, mconfig, model, req, res, next);
+        rval.data.body.push(item);
+    }
+
+    return rval;
+}
+
 const init = async (req, res, next) => {
     let id = req.helpers.json.get(req, 'params.id', '');
     let mapId = req.helpers.json.get(req, 'body.data.mapId', '');
@@ -46,6 +109,7 @@ const init = async (req, res, next) => {
 
             let idsMap = new Map();
             let key = req.helpers.json.get(req, 'body.data.key', '');
+            let crId = req.helpers.json.get(req, 'body.data.crId', '');
             let name = req.helpers.json.get(req, 'body.data.name', '');
             let sorted = [...childs].sort((a, b) => (a.relativeDepth ?? -1) - (b.relativeDepth ?? -1));
 
@@ -55,7 +119,7 @@ const init = async (req, res, next) => {
 
             const docs = sorted.map((n) => {
                 let pId = null;
-                let d = JSON.parse(JSON.stringify(n));
+                let d = req.helpers.json.lean(n);
                 let isroot = String(n._id) === String(id);
 
                 if (isroot) {
@@ -74,17 +138,23 @@ const init = async (req, res, next) => {
 
                 return {...d, ...{
                     mapId:pId,
+                    crId:crId || d.crId,
                     //meta: n.meta ?? null,
                     //value: n.value ?? null,
                     //details: n.details ?? {},
                     //summary: n.summary || '',
                     //description: n.description || '',
-                    _id: idsMap.get(String(n._id)),
+                    _id: String(idsMap.get(String(n._id))),
                     key: isroot && key ? key : isroot ? `${n.key}-copy` : n.key,
                     name: isroot && name ? name : isroot ? `${n.name} (Copy)` : n.name,
                 }};
             });
 
+            let validation = await validateChangeRequest(docs, req, res, next);
+
+            if(!validation.valid){
+                return req.helpers.express.response.getRespByCode(400, req, res, next, validation);
+            }
 
             let saved = [];
             let rejected = [];
@@ -92,7 +162,7 @@ const init = async (req, res, next) => {
             let savedId = {};
 
             for(let a of docs){
-                let d = JSON.parse(JSON.stringify(a));
+                let d = req.helpers.json.lean(a);
                 let id = req.helpers.json.get(d, '_id');
                     d = req.helpers.mongoose.docHelpers.runtime.parse(d, mconfig, req, res, next);
                     d._id = id;
@@ -122,7 +192,7 @@ const init = async (req, res, next) => {
                     let id = String(item._id);
 
                     if(errors[id]){
-                        item = req.helpers.json.merge(JSON.parse(JSON.stringify(item)), req.helpers.json.get(errors, id, {}));
+                        item = req.helpers.json.merge(req.helpers.json.lean(item), req.helpers.json.get(errors, id, {}));
                     }
 
                     if(savedId[id]){

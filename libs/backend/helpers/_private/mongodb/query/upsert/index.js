@@ -7,7 +7,7 @@ const isvalidList = (docs, req) => {
     return !(!req.helpers.data.type.is(docs, 'list') || docs.length === 0);
 }
 
-const treeAuditLogs = async (docs, action, req, res, next) => {
+const treeAuditLogs = async (docs, action, model, collname, req, res, next) => {
     if(docs && docs.length > 0){
         for(let doc of docs){
             treeAudit.log.create.init(doc._id, action, null, doc, req, res);

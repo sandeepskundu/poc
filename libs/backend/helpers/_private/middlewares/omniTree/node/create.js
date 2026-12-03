@@ -8,7 +8,24 @@ const init = async (req, res, next) => {
     }
 
     if(mapId){
-        rval = await helpers.chain.getParents(req, res, mapId, 'write', {checkPermission:true});
+            rval = await helpers.chain.getParents(req, res, mapId, 'write', {checkPermission:true});
+        let doc = await model.findById(mapId);
+        let crId = req.helpers.json.get(req, 'body.data.crId', '');
+
+        if (!doc || doc._deleted === 1) {
+            return req.helpers.express.response.getRespByCode(400, req, res, next, {
+                "status": {},
+                "error": {
+                    "description": `MapId is not valid.`
+                }
+            });
+        }
+
+        let crChecks = await helpers.changeRequest.validateMapDoc(crId, doc, req, res, next, {});
+
+        if(!crChecks.valid){
+            return crChecks;
+        }
     }
 
     if(rval.valid){

@@ -33,7 +33,7 @@ const mergeAssignedTo = async (old, list, req, res, next) => {
 }
 
 const removeDupAssigned = async (rval, req, res) => {
-    rval.assignedTo = req.helpers.array.removeDuplicate(JSON.parse(JSON.stringify(rval.assignedTo || [])));
+    rval.assignedTo = req.helpers.array.removeDuplicate(req.helpers.json.lean(rval.assignedTo || []));
 
     return rval;
 }
@@ -45,16 +45,16 @@ const merge = async (old, data, req, res, next) => {
 }
 
 const create = async (doc, data, req, res, next) => {
-    let draft = req.helpers.json.get(doc, '_meta.draft', {});
-        doc._meta = doc._meta || {};
-        doc._meta.draft = await merge(draft, data, req, res, next);
+    let draft = req.helpers.json.get(doc, 'meta.draft', {});
+        doc.meta = doc.meta || {};
+        doc.meta.draft = await merge(draft, data, req, res, next);
     
     return doc;
 }
 
 const assigne = async (doc, data, req, res, next) => {
     let ndoc = await assignerValues(data, req, res, next);
-    let draft = req.helpers.json.get(doc, '_meta.draft', {});   
+    let draft = req.helpers.json.get(doc, 'meta.draft', {});   
     let assignedTo = req.helpers.json.get(data, 'assignedTo', '');
 
     if(assignedTo){
@@ -67,18 +67,18 @@ const assigne = async (doc, data, req, res, next) => {
         }
     }
 
-    doc._meta = doc._meta || {};
-    doc._meta.draft = await removeDupAssigned(req.helpers.json.merge(draft, ndoc), req, res);
+    doc.meta = doc.meta || {};
+    doc.meta.draft = await removeDupAssigned(req.helpers.json.merge(draft, ndoc), req, res);
     
     return doc;
 };
 
 const approve = async (doc, data, req, res, next) => {
-        doc._meta = doc._meta || {};
+        doc.meta = doc.meta || {};
 
     let status = req.helpers.json.get(data, 'status', '');
     let ad = req.helpers.session.auth.authDetails(req, res);
-    let draft = req.helpers.json.get(doc, '_meta.draft', {});
+    let draft = req.helpers.json.get(doc, 'meta.draft', {});
     let rval = {
         status:status,
         approvedBy:ad.userId,
@@ -87,13 +87,13 @@ const approve = async (doc, data, req, res, next) => {
     }
 
     if(status === 'DRAFT-REJECTED'){
-        doc._meta.draft = req.helpers.json.merge(draft, rval);
+        doc.meta.draft = req.helpers.json.merge(draft, rval);
     }
 
     if(status === 'PUBLISHED'){
         let details = req.helpers.json.get(draft, 'details', {});
-            doc._meta.draft = req.helpers.json.merge(draft, rval);
-            doc._meta.draft.details = {};
+            doc.meta.draft = req.helpers.json.merge(draft, rval);
+            doc.meta.draft.details = {};
             doc = req.helpers.json.merge(doc, details);
     }
 

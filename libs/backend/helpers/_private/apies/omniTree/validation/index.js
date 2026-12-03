@@ -12,6 +12,16 @@ const mapId = async (req, extra) => {
     }), (extra || {}))
 }
 
+const crId = async (req, extra) => {
+    return req.helpers.json.merge(await validation.build(req, 'universal.mongoId', {
+        "checks":{
+            "required":{
+                "value":"required"
+            }
+        }
+    }), (extra || {}))
+}
+
 const name = async (req, extra) => {
     return req.helpers.json.merge(await validation.build(req, 'universal.text.title', {
         "checks":{
@@ -97,6 +107,7 @@ const value = async (req, extra) => {
 }
 
 exports.key = key;
+exports.crId = crId;
 exports.name = name;
 exports.value = value;
 exports.mapId = mapId;

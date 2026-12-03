@@ -134,7 +134,7 @@ const bulkUpdate = async (docs, key, collname, req, skipAudit, res, next) => {
                 const id = String(item._id);
                 const runtime = await req.helpers.mongoose.docHelpers.addRuntime([item], config, model, req, res, next);
                 let result = runtime[0].toJSON ? runtime[0].toJSON() : { ...runtime[0] };
-                    result = JSON.parse(JSON.stringify(result));
+                    result = req.helpers.json.lean(result);
 
                 if (error[id]) {
                     for (const field of Object.keys(error[id])) {

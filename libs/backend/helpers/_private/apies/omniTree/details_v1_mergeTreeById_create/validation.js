@@ -21,6 +21,7 @@ module.exports = async (req, routeConf, globalConf) => {
         },
         "validation":{
             "body":await validate.compile.body({
+                "crId":await validate.crId(req, await required(req, routeConf, globalConf)),
                 "sourceId":await validate.mapId(req, await required(req, routeConf, globalConf)),
                 "targetId":await validate.mapId(req, await required(req, routeConf, globalConf)),
             }, req, routeConf, globalConf)

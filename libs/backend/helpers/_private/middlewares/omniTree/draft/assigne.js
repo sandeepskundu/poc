@@ -25,7 +25,7 @@ const init = async (req, res, next) => {
 
     if (doc) {
         let updates = req.helpers.json.copy(doc.toObject());
-        let status = req.helpers.json.get(updates, '_meta.draft.status', '')
+        let status = req.helpers.json.get(updates, 'meta.draft.status', '')
 
         if (status != 'APPROVAL-PENDING') {
             return req.helpers.express.response.getRespByCode(400, req, res, next, {

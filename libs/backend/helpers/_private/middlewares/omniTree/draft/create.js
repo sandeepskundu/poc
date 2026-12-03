@@ -26,8 +26,8 @@ const init = async (req, res, next) => {
     if (doc) {
         let updates = req.helpers.json.copy(doc.toObject());
         let ad = req.helpers.session.auth.authDetails(req, res);
-        let status = req.helpers.json.get(updates, '_meta.draft.status', '');
-        let submittedBy = req.helpers.json.get(updates, '_meta.draft.submittedBy', '').toString();
+        let status = req.helpers.json.get(updates, 'meta.draft.status', '');
+        let submittedBy = req.helpers.json.get(updates, 'meta.draft.submittedBy', '').toString();
 
         if ((status === 'APPROVAL_PENDING') && (submittedBy != ad.userId) && 1 === 2) {
             return req.helpers.express.response.getRespByCode(400, req, res, next, {

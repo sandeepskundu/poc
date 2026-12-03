@@ -39,7 +39,8 @@ const bulkInsert = async (docs, collname, req, skipAudit, res, next) => {
     let invalids = [];
 
     for (let doc of docs) {
-        let item = req.helpers.mongoose.docHelpers.runtime.parse(doc, config, req, res, next);
+        let item = req.helpers.json.lean(doc);
+            item = req.helpers.mongoose.docHelpers.runtime.parse(item, config, req, res, next);
             item = await req.helpers.mongoose.docHelpers.defaultValues.atInsert(item, req, res);
             item = new model(item);
 
@@ -63,7 +64,7 @@ const bulkInsert = async (docs, collname, req, skipAudit, res, next) => {
     if (invalids.length > 0) {
         const error = await errorMap(invalids, req, config);
         const data = await Promise.all(docl.map(async (doc) => {
-            let item = JSON.parse(JSON.stringify(doc))
+            let item = req.helpers.json.lean(doc);
             let id = req.helpers.json.get(item, '_id', '');
 
             if (error[id]) {
@@ -98,7 +99,7 @@ const bulkInsert = async (docs, collname, req, skipAudit, res, next) => {
     if(rejected.length > 0){
         const error = await errorMap(rejected, req, config);
         const data = await Promise.all(accepted.map(async (arg) => {
-            let item = JSON.parse(JSON.stringify(arg.doc))
+            let item = req.helpers.json.lean(arg.doc);
             let id = req.helpers.json.get(item, 'vd.id', '');
 
             if (error[id]) {
@@ -115,7 +116,7 @@ const bulkInsert = async (docs, collname, req, skipAudit, res, next) => {
     }
 
     if(saved.length > 0){
-        const data = await Promise.all(saved.map(async (arg) => {return JSON.parse(JSON.stringify(arg.doc))}));
+        const data = await Promise.all(saved.map(async (arg) => {return req.helpers.json.lean(arg.doc)}));
 
         if(!skipAudit){auditLogs(data, req, res, next)}
 

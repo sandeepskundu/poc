@@ -11,6 +11,7 @@ module.exports = async (req, routeConf, globalConf) => {
         signature:req.helpers.json.val(mconf, 'signature'),
         validation:req.helpers.json.val(mconf, 'validation'),
         schema:req.helpers.json.val(mconf, 'schema.default'),
+        values:req.helpers.json.val(mconf, 'values.onUpdate', {}),
         md5Hash:{
             keyHash:req.helpers.json.val(mconf, 'md5Hash.keyHash'),
             nameHash:req.helpers.json.val(mconf, 'md5Hash.nameHash'),

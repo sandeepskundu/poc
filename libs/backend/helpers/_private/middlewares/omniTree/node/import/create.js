@@ -17,8 +17,8 @@ const toSafeKey = (key) => {
     return String(key).replace(/[^A-Za-z0-9_-]/g, '_');
 };
 
-const item = ({ nodeId, mapId = null, key, name, summary = '', description = '', value = null, meta = {}, nodemap = [], details = {} }) => {
-    return {_id:nodeId, mapId, key:toSafeKey(key), name, summary, description, value, meta, details, nodemap};
+const item = ({ nodeId, mapId = null, key, name, summary = '', description = '', value = null, meta = {}, nodemap = [], details = {}, crId = '' }) => {
+    return { _id: nodeId, mapId, key: toSafeKey(key), name, summary, description, value, meta, details, nodemap, crId };
 };
 
 const refine = async (req, obj) => {
@@ -52,7 +52,7 @@ const valueByType = async (req, obj, type, fb) => {
     return fb;
 }
 
-const shredObject = async (rval, obj, mapId, req, res, nodemap) => {
+const shredObject = async (rval, obj, mapId, req, res, nodemap, crId) => {
     const entries = Object.entries(obj || {});
 
     for (let idx = 0; idx < entries.length; idx++) {
@@ -61,22 +61,23 @@ const shredObject = async (rval, obj, mapId, req, res, nodemap) => {
         let [key, val] = entries[idx];
         let isobj = req.helpers.data.type.is(val, 'object');
 
-            nmap.push(key)
-            rval.push(item({
-                key: key,
-                nodemap: nmap,
-                mapId: mapId,
-                nodeId: nodeId,
-                meta: await valueByType(req, val, 'meta', {}),
-                name: await valueByType(req, val, 'name', key),
-                details: await valueByType(req, val, 'details', {}),
-                value: await valueByType(req, val, 'value', (isobj ? null : val)),
-                summary: await valueByType(req, val, 'summary', CONSTANTS.summary),
-                description: await valueByType(req, val, 'description', CONSTANTS.description)
-            }));
+        nmap.push(key)
+        rval.push(item({
+            key: key,
+            nodemap: nmap,
+            mapId: mapId,
+            nodeId: nodeId,
+            crId: String(crId),
+            meta: await valueByType(req, val, 'meta', {}),
+            name: await valueByType(req, val, 'name', key),
+            details: await valueByType(req, val, 'details', {}),
+            value: await valueByType(req, val, 'value', (isobj ? null : val)),
+            summary: await valueByType(req, val, 'summary', CONSTANTS.summary),
+            description: await valueByType(req, val, 'description', CONSTANTS.description)
+        }));
 
         if (isobj) {
-            rval = await shredObject(rval, await refine(req, val), nodeId, req, res, nmap);
+            rval = await shredObject(rval, await refine(req, val), nodeId, req, res, nmap, crId);
         }
     }
 
@@ -88,27 +89,29 @@ const importJson = async (payload, req, res, next) => {
     let data = req.helpers.json.get(payload, 'data', {});
     let mapId = req.helpers.json.get(payload, 'mapId', null);
     let datalen = req.helpers.json.length(data);
+    let crId = req.helpers.json.get(payload, 'root.crId', '')
 
     if (!mapId && datalen > 1) {
         // Case 1: Multiple top-level keys and no parent mapId -> Auto-create a Root node first
 
         let key = await valueByType(req, data, 'key', req.helpers.json.get(payload, 'root.key', CONSTANTS.key));
         let nodemap = [key];
-            mapId = id(req);
-            docs.push(item({
-                key: key,
-                mapId: null,
-                nodeId: mapId,
-                nodemap: nodemap,
-                name: await valueByType(req, data, 'name', key),
-                meta: await valueByType(req, data, 'meta', {}),
-                value: await valueByType(req, data, 'value', null),
-                details: await valueByType(req, data, 'details', {}),
-                summary: await valueByType(req, data, 'summary', CONSTANTS.summary),
-                description: await valueByType(req, data, 'description', CONSTANTS.description),
-            }));
+        mapId = id(req);
+        docs.push(item({
+            key: key,
+            mapId: null,
+            nodeId: mapId,
+            nodemap: nodemap,
+            crId: String(crId),
+            name: await valueByType(req, data, 'name', key),
+            meta: await valueByType(req, data, 'meta', {}),
+            value: await valueByType(req, data, 'value', null),
+            details: await valueByType(req, data, 'details', {}),
+            summary: await valueByType(req, data, 'summary', CONSTANTS.summary),
+            description: await valueByType(req, data, 'description', CONSTANTS.description),
+        }));
 
-            docs = await shredObject(docs, await refine(req, data), mapId, req, res, nodemap);
+        docs = await shredObject(docs, await refine(req, data), mapId, req, res, nodemap, crId);
 
     } else if (!mapId && datalen === 1) {
         // Case 2: Single top-level key and no parent mapId -> Use that key as the Root node
@@ -116,26 +119,27 @@ const importJson = async (payload, req, res, next) => {
         let [key, val] = Object.entries(data)[0];
         let isobj = req.helpers.data.type.is(val, 'object');
         let nodemap = [key];
-            mapId = id(req);
-            docs.push(item({
-                key: key,
-                mapId: null,
-                nodeId: mapId,
-                nodemap: nodemap,
-                name: await valueByType(req, val, 'name', key),
-                meta: await valueByType(req, val, 'meta', {}),
-                details: await valueByType(req, val, 'details', {}),
-                value: await valueByType(req, val, 'value', (isobj ? null : val)),
-                summary: await valueByType(req, val, 'summary', CONSTANTS.summary),
-                description: await valueByType(req, val, 'description', CONSTANTS.description),
-            }));
+        mapId = id(req);
+        docs.push(item({
+            key: key,
+            mapId: null,
+            nodeId: mapId,
+            nodemap: nodemap,
+            crId: String(crId),
+            name: await valueByType(req, val, 'name', key),
+            meta: await valueByType(req, val, 'meta', {}),
+            details: await valueByType(req, val, 'details', {}),
+            value: await valueByType(req, val, 'value', (isobj ? null : val)),
+            summary: await valueByType(req, val, 'summary', CONSTANTS.summary),
+            description: await valueByType(req, val, 'description', CONSTANTS.description),
+        }));
 
-            if (isobj) {
-                docs = await shredObject(docs, await refine(req, val), mapId, req, res, nodemap);
-            }
+        if (isobj) {
+            docs = await shredObject(docs, await refine(req, val), mapId, req, res, nodemap, crId);
+        }
     } else {
         // Case 3: parentMapId was provided -> Shred directly under `rootId` (parentMapId)
-        docs = await shredObject(docs, await refine(req, data), mapId, req, res, nodemap);
+        docs = await shredObject(docs, await refine(req, data), mapId, req, res, [], crId);
     }
 
     return {
@@ -180,7 +184,34 @@ const compile = async (payload, req, res, next, validation) => {
 
     // 1. If attaching under an existing parent `mapId`, verify parent exists & write permission
     if (mapId) {
+
         rval = await helpers.chain.getParents(req, res, mapId, 'write', { checkPermission: true });
+
+        if (!rval.valid) {
+            return rval;
+        }
+
+        let mapDoc = await model.findOne({ _id: mapId, _deleted: 0 });
+
+        if (mapDoc) {
+            const crId = req.helpers.json.get(payload, 'root.crId', null);
+            const mapDocCrChecks = await helpers.changeRequest.validateMapDoc(crId, mapDoc, req, res, next, {
+                data: {
+                    body: {
+                        mapId: {
+                            "valid": true,
+                            "value": mapId,
+                            "error": false,
+                            "message": "Change for mapId already done with other change request."
+                        }
+                    }
+                }
+            });
+
+            if (!mapDocCrChecks.valid) {
+                return mapDocCrChecks;
+            }
+        }
     }
 
     if (!rval.valid) {
@@ -212,9 +243,9 @@ const compile = async (payload, req, res, next, validation) => {
 
 const getPayload = async (req, body) => {
     return {
-        data:req.helpers.json.get(body, 'data', {}),
-        root:req.helpers.json.get(body, 'root', {}),
-        mapId:req.helpers.json.get(body, 'mapId', null), // null when importing a new root
+        data: req.helpers.json.get(body, 'data', {}),
+        root: req.helpers.json.get(body, 'root', {}),
+        mapId: req.helpers.json.get(body, 'mapId', null), // null when importing a new root
     }
 }
 

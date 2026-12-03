@@ -1,6 +1,7 @@
 const schema = {
     "key": true,
     "name": true,
+    "crId": true,
     "mapId": true,
     "value": true,
     "details": true,
@@ -8,6 +9,7 @@ const schema = {
     "keyHash": true,
     "nameHash": true,
     "description": true,
+    "meta.lifecycle.status": true,
 }
 
 const update = () => {
@@ -16,18 +18,19 @@ const update = () => {
 
 const get = async (req, extend) => {
     return req.helpers.json.merge({
-        name:'',
-        audit:{
-            enable:true
+        name: '',
+        audit: {
+            enable: true
         },
-        pagination:{
-            enable:true
+        pagination: {
+            enable: true
         },
         response: {
             exclude: {
                 enable: true,
                 kies: {
                     ts: true,
+                    meta: true,
                     keyHash: true,
                     nameHash: true,
                 }
@@ -44,7 +47,7 @@ const get = async (req, extend) => {
                     1: {
                         map: "mapId",
                         from: "body-item",
-                        ignoreValueCheck:true
+                        ignoreValueCheck: true
                     },
                     2: {
                         map: "key",
@@ -61,7 +64,7 @@ const get = async (req, extend) => {
                     1: {
                         map: "mapId",
                         from: "body-item",
-                        ignoreValueCheck:true
+                        ignoreValueCheck: true
                     },
                     2: {
                         map: "name",
@@ -78,7 +81,7 @@ const get = async (req, extend) => {
                     1: {
                         map: "mapId",
                         from: "body-item",
-                        ignoreValueCheck:true
+                        ignoreValueCheck: true
                     },
                     2: {
                         map: "key",
@@ -95,7 +98,7 @@ const get = async (req, extend) => {
                     1: {
                         map: "mapId",
                         from: "body-item",
-                        ignoreValueCheck:true
+                        ignoreValueCheck: true
                     },
                     2: {
                         map: "name",
@@ -235,10 +238,19 @@ const get = async (req, extend) => {
         },
 
         values: {
-            infoDetails: {
+            onCreate: {
                 default: {},
                 exclude: {},
-                hardcoded: {},
+                hardcoded: {
+                    'meta.lifecycle.status': 'CHANGED'
+                },
+            },
+            onUpdate:{
+                default: {},
+                exclude: {},
+                hardcoded: {
+                    'meta.lifecycle.status': 'CR-RAISED'
+                },
             }
         }
     }, extend || {});
@@ -248,8 +260,8 @@ const compile = async (req, routeConf, globalConf) => {
     let rval = await get(req, {});
     let rmodel = req.helpers.json.get(routeConf, 'model', {});
     let gmodel = req.helpers.json.get(globalConf, 'model', {});
-        rval = req.helpers.json.merge(rval, gmodel);
-        rval = req.helpers.json.merge(rval, rmodel);
+    rval = req.helpers.json.merge(rval, gmodel);
+    rval = req.helpers.json.merge(rval, rmodel);
 
     return rval;
 };

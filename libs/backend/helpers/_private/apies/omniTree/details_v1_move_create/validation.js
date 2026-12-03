@@ -24,6 +24,7 @@ module.exports = async (req, routeConf, globalConf) => {
                 id:await validation.build(req, 'universal.mongoId')
             },
             "body":await validate.compile.body({
+                "crId":await validate.crId(req, await required(req, routeConf, globalConf)),
                 "mapId":await validate.mapId(req, await required(req, routeConf, globalConf)),
             }, req, routeConf, globalConf)
         }

@@ -5,7 +5,7 @@ const build = async (docs, rootId, req, res, next) => {
     const model = req.helpers.json.get(req, 'runtime.model.instance', false);
 
     for (const n of docs) {
-        docsmap.set(String(n._id), { ...n, children: [] });
+        docsmap.set(String(n._id), {...req.helpers.json.lean(n), children: []});
     }
 
     const root = docsmap.get(rId) || null;
@@ -28,6 +28,7 @@ const build = async (docs, rootId, req, res, next) => {
         node.children = (await Promise.all(node.children.map((child) => subtree(child, [...ancestorChain, node])))).filter(Boolean);
         node = await req.helpers.mongoose.docHelpers.addRuntime(node, config, model, req, res);
         node = model.hydrate(node).toJSON();
+        node = req.helpers.json.lean(node);
 
         if (node.children && node.children.length === 0) {
             delete node.children;

@@ -249,8 +249,13 @@ const updateDoc = async (rval, isList, arg, doc, model, docConfig, req, res, nex
         };
 
         try{
-            await model.updateOne({_id:doc._id}, ddoc, {runValidators:true});
-            treeAudit.log.create.init(doc._id, 'UPDATE', dddump, ddoc, req, res);
+
+            let curr = await model.findByIdAndUpdate(doc._id, {$set:await req.helpers.json.toDotPaths(ddoc)}, {
+                new: true,
+                runValidators: true
+            });
+            //await model.updateOne({_id:doc._id}, ddoc, {runValidators:true});
+            treeAudit.log.create.init(doc._id, 'UPDATE', curr, ddoc, req, res);
             rval = await req.helpers.mongoose.docHelpers.error.set(rval, false, req.helpers.json.merge(dddump, ddoc), docConfig, model, isList, req, res, next);
         }catch (err){
             rval = await req.helpers.mongoose.docHelpers.error.set(rval, err, req.helpers.json.merge(dddump, ddoc), docConfig, model, isList, req, res, next);

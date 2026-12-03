@@ -14,6 +14,7 @@ module.exports = async (req, routeConf, globalConf) => {
                 "mapId":await validate.mapId(req, {}),
                 "root.key":await validate.key(req, {}),
                 "root.name":await validate.name(req, {}),
+                "root.crId":await validate.crId(req, {}),
                 "data":await validation.build(req, 'universal.object', {
                     "checks":{
                         "object": {

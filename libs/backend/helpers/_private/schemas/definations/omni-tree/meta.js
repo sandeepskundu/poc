@@ -23,10 +23,26 @@ const get = async (schemas, req, extra) => {
         "type": "nested",
         "configs": {
             "aioconfig": {
-                "private": true
+                "private":false
             }
         },
         "childs": {
+            "lifecycle": {
+                "type": "nested",
+                "configs": {},
+                "childs": {
+                    "status": (req, req.helpers.json.merge(await enums(req, ['onmiTree.lifecycle.status'], ''), req.helpers.json.merge({
+                        "configs": {
+                            "mongodb": {
+                                "default": {
+                                    "value":'',
+                                    "enable": true
+                                }
+                            }
+                        }
+                    }, val(extra, 'lifecycle.status', {})))),
+                }
+            },
             "secure": {
                 "type": "nested",
                 "configs": {},
