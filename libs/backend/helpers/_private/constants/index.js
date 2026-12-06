@@ -1,4 +1,5 @@
 let map = {
+    cr:require('./cr'),
     data:require('./data'),
     name:require('./name'),
     audit:require('./audit'),
