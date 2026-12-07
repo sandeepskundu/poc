@@ -151,16 +151,44 @@ const risk = {
                 "required": {
                     "value": "required"
                 },
-                "regex":{
-                    "value":await req.helpers.enums.builder.async.init(req, ['cr.riskLevel.list'], { node: 'id', regex: true })
+                "regex": {
+                    "value": await req.helpers.enums.builder.async.init(req, ['cr.riskLevel.list'], { node: 'id', regex: true })
                 }
             }
         }), (extra || {}))
     }
 }
 
+const phase = async (req, extra) => {
+    return req.helpers.json.merge(await validation.build(req, 'universal.enums', {
+        "checks": {
+            "required": {
+                "value": "required"
+            },
+            "regex": {
+                "value": await req.helpers.enums.builder.async.init(req, ['cr.phases.list'], { node: 'id', regex: true })
+            }
+        }
+    }), (extra || {}));
+}
+
+const status = async (req, extra) => {
+    return req.helpers.json.merge(await validation.build(req, 'universal.enums', {
+        "checks": {
+            "required": {
+                "value": "required"
+            },
+            "regex": {
+                "value": await req.helpers.enums.builder.async.init(req, ['cr.subStatus.list'], { node: 'id', regex: true })
+            }
+        }
+    }), (extra || {}));
+}
+
 exports.risk = risk;
 exports.title = title;
+exports.phase = phase;
+exports.status = status;
 exports.service = service;
 exports.summary = summary;
 exports.rollback = rollback;

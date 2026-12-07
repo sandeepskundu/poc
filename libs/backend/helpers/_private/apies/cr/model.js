@@ -43,7 +43,7 @@ const get = async (req, extend) => {
                     doNotCheckQueryLength: true
                 }
             },
-            byId: {
+            byId:{
                 runtime: {
                     enable: true,
                     configs: {
@@ -53,6 +53,80 @@ const get = async (req, extend) => {
                                 value: {
                                     map: "id",
                                     from: "params"
+                                },
+                                operation: {
+                                    eq: {
+                                        enable: true,
+                                        opType: "eq"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            byFilters: {
+                runtime: {
+                    enable: true,
+                    configs: {
+                        query: {
+                            1: {
+                                cloumn: "phase",
+                                value: {
+                                    map: "data.phase",
+                                    from: "body"
+                                },
+                                operation: {
+                                    eq: {
+                                        enable: true,
+                                        opType: "eq"
+                                    }
+                                }
+                            },
+                            2: {
+                                cloumn: "status",
+                                value: {
+                                    map: "data.status",
+                                    from: "body"
+                                },
+                                operation: {
+                                    eq: {
+                                        enable: true,
+                                        opType: "eq"
+                                    }
+                                }
+                            },
+                            3: {
+                                cloumn: "service.name",
+                                value: {
+                                    map: "data.service.name",
+                                    from: "body"
+                                },
+                                operation: {
+                                    eq: {
+                                        enable: true,
+                                        opType: "eq"
+                                    }
+                                }
+                            },
+                            4: {
+                                cloumn: "release.id",
+                                value: {
+                                    map: "data.release.id",
+                                    from: "body"
+                                },
+                                operation: {
+                                    eq: {
+                                        enable: true,
+                                        opType: "eq"
+                                    }
+                                }
+                            },
+                            5:{
+                                cloumn: "assignees.userId",
+                                value: {
+                                    map: "data.assignees.userId",
+                                    from: "body"
                                 },
                                 operation: {
                                     eq: {

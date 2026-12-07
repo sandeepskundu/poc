@@ -2,7 +2,7 @@ const mongodb = process.aioBeLibs('helpers/_private/mongodb');
 const constants = process.aioBeLibs('helpers/_private/constants');
 const iCounter = process.aioBeLibs('helpers/_private/index-counter');
 const helpers = process.aioBeLibs('helpers/_private/helpers/omniTree');
-
+const omniTreeAudit = process.aioBeLibs('helpers/_private/middlewares/omniTreeAudit');
 
 const initialApproval = async (enums, req, res, next) => {
     return [{
@@ -36,36 +36,12 @@ const initialApproval = async (enums, req, res, next) => {
     }];
 }
 
-const deduplicateAssignees = async (assignees, assignedBy) => {
-    const seen = new Set();
-    const result = [];
-    for (const a of assignees) {
-        const key = `${a.userId}:${a.phaseRole}`;
-        if (seen.has(key)) {
-            throw new AppError(`Duplicate assignee for user ${a.userId} in role ${a.phaseRole}`, 400);
-        }
-        seen.add(key);
-        result.push({
-            userId: a.userId,
-            phaseRole: a.phaseRole,
-            isPrimary: Boolean(a.isPrimary),
-            comment: a.comment || '',
-            assigned: {
-                by: assignedBy,
-                at: new Date()
-            }
-        });
-    }
-    return result;
-}
-
-
 const init = async (req, res, next) => {
     let enums = await constants(req, {});
     let ad = req.helpers.session.auth.authDetails(req, res);
     let payload = req.helpers.json.get(req, 'body.data', {});
     let model = req.helpers.json.get(req, 'runtime.model.instance');
-    let mconfig = req.helpers.json.get(req, 'runtime.model.config', {})
+    let mconfig = req.helpers.json.get(req, 'runtime.model.config', {});
     let data = {
         title: req.helpers.json.get(payload, 'title', ''),
         summary: req.helpers.json.get(payload, 'summary', ''),
@@ -105,6 +81,7 @@ const init = async (req, res, next) => {
     } else {
         try {
             await d.save();
+            omniTreeAudit.log.create.init(d._id, 'CREATE', null, d, req, res)
             d = await req.helpers.mongoose.docHelpers.addRuntime([d], mconfig, model, req, res);
             return req.helpers.express.response.getRespByCode(200, req, res, next, {
                 data:req.helpers.json.lean(d[0] || {})

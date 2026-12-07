@@ -28,7 +28,7 @@ const buildPrefdefined = async (rval, appConfig, req) =>  {
                 audit:{
                     enable:true,
                     suffix:'',
-                    collection:''
+                    collection:'kunduaudit'
                 }
             }
         },
