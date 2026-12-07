@@ -21,6 +21,17 @@ const buildPrefdefined = async (rval, appConfig, req) =>  {
                 '/account/v1/password/create':true
             }
         },--*/
+        cr:{
+            name:'cr',
+            model:{
+                name:'changeRequest',
+                audit:{
+                    enable:true,
+                    suffix:'',
+                    collection:''
+                }
+            }
+        },
         omniTree:{
             name:'kundu',
             model:{

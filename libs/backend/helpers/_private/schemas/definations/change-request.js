@@ -97,7 +97,7 @@ const approvals = async (schemas, req, extra) => {
             "configs": {
                 "mongodb": {
                     "required": {
-                        "enable": true
+                        "enable":false
                     },
                     "minLength": {},
                     "maxLength": {
@@ -263,7 +263,7 @@ const get = async (name, schemas, req, extra) => {
                             },
                             "minLength": {},
                             "maxLength": {
-                                "value": 50,
+                                "value": 100,
                             }
                         }
                     }

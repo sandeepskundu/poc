@@ -1,18 +1,28 @@
 const treeAudit = process.aioBeLibs('helpers/_private/middlewares/omniTreeAudit');
 
 const errorMap = async (docs, req, config) => {
-    const entries = await Promise.all(docs.map(async (item) => {
-        const id = req.helpers.json.get(item, 'doc._id');
-        return { [id]: await req.helpers.mongoose.validate.error.extract(item.error, req, config) };
-    }));
 
-    let rval = {};
+    if (req.helpers.data.type.is(docs, 'list')) {
+        const entries = await Promise.all(docs.map(async (item, i) => {
+            return {
+                [req.helpers.json.get(item, 'doc._id', i)]: await req.helpers.mongoose.validate.error.extract(item.error, req, config)
+            };
+        }));
 
-    for (const entry of entries) {
-        rval = req.helpers.json.merge(rval, entry);
+        let rval = {};
+
+        for (const entry of entries) {
+            rval = req.helpers.json.merge(rval, entry);
+        }
+
+        return rval;
     }
 
-    return rval;
+    if (req.helpers.data.type.is(docs, 'object')) {
+        return req.helpers.json.merge(docs.doc, await req.helpers.mongoose.validate.error.extract(docs.error, req, config));
+    }
+
+    return {}
 };
 
 const getModel = (collname, req) => {
