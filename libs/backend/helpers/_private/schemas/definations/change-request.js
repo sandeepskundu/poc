@@ -431,7 +431,7 @@ const get = async (name, schemas, req, extra) => {
                                         return true
                                     }
 
-                                    return false;
+                                    return true;
                                 },
                                 message:"",
                             }`

@@ -578,6 +578,7 @@ const body = (data, config, valmap, dateRanges) => {
 }
 
 exports.image = image;
+exports.message = message;
 
 exports.helpers = {
     mark:{

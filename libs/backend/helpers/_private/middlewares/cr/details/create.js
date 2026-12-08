@@ -81,7 +81,7 @@ const init = async (req, res, next) => {
     } else {
         try {
             await d.save();
-            omniTreeAudit.log.create.init(d._id, 'CREATE', null, d, req, res)
+            omniTreeAudit.log.create.init(d._id, 'CREATE', null, d, req, res);
             d = await req.helpers.mongoose.docHelpers.addRuntime([d], mconfig, model, req, res);
             return req.helpers.express.response.getRespByCode(200, req, res, next, {
                 data:req.helpers.json.lean(d[0] || {})

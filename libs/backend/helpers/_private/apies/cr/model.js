@@ -1,14 +1,25 @@
 const schema = {
     "title": true,
     "summary": true,
-    "risk.level":true,
-    "description":true,
-    "service.name":true,
-    "rollback.plan":true
+    "risk.level": true,
+    "description": true,
+    "service.name": true,
+    "rollback.plan": true
 }
 
 const update = () => {
-    return { ...schema, ...{} }
+    return {
+        ...schema, ...{
+            "dependsOn": true,
+            "release.id": true
+        }
+    }
+}
+
+const assignee = () => {
+    return {
+        "assignees": true
+    }
 }
 
 const get = async (req, extend) => {
@@ -24,7 +35,7 @@ const get = async (req, extend) => {
             exclude: {
                 enable: true,
                 kies: {
-                    ts:true,
+                    ts: true,
                 }
             },
         },
@@ -33,7 +44,27 @@ const get = async (req, extend) => {
 
         schema: {
             default: schema,
-            update: update()
+            update: update(),
+            assignee: assignee()
+        },
+
+        signature: {
+            merge: {
+                enable: true
+            },
+            creation: {
+                enable: true,
+                nodes: {
+                    _id: {
+                        enable: true,
+                        valueType: "objectId"
+                    },
+                    _merchantId: {
+                        enable: true,
+                        valueType: "objectId"
+                    }
+                }
+            }
         },
 
         query: {
@@ -43,7 +74,7 @@ const get = async (req, extend) => {
                     doNotCheckQueryLength: true
                 }
             },
-            byId:{
+            byId: {
                 runtime: {
                     enable: true,
                     configs: {
@@ -122,7 +153,7 @@ const get = async (req, extend) => {
                                     }
                                 }
                             },
-                            5:{
+                            5: {
                                 cloumn: "assignees.userId",
                                 value: {
                                     map: "data.assignees.userId",
@@ -160,7 +191,7 @@ const get = async (req, extend) => {
                     'meta.lifecycle.status': 'CHANGED'
                 },
             },
-            onUpdate:{
+            onUpdate: {
                 default: {},
                 exclude: {},
                 hardcoded: {
@@ -175,8 +206,8 @@ const compile = async (req, routeConf, globalConf) => {
     let rval = await get(req, {});
     let rmodel = req.helpers.json.get(routeConf, 'model', {});
     let gmodel = req.helpers.json.get(globalConf, 'model', {});
-        rval = req.helpers.json.merge(rval, gmodel);
-        rval = req.helpers.json.merge(rval, rmodel);
+    rval = req.helpers.json.merge(rval, gmodel);
+    rval = req.helpers.json.merge(rval, rmodel);
 
     return rval;
 };

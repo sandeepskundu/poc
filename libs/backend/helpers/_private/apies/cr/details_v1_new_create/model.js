@@ -7,6 +7,7 @@ module.exports = async (req, routeConf, globalConf) => {
         name:req.helpers.json.val(mconf, 'name'),
         audit:req.helpers.json.val(mconf, 'audit', {}),
         response:req.helpers.json.val(mconf, 'response'),
+        signature:req.helpers.json.val(mconf, 'signature'),
         validation:req.helpers.json.val(mconf, 'validation'),
         schema:req.helpers.json.val(mconf, 'schema.default'),
         values:req.helpers.json.val(mconf, 'values.onCreate', {}),

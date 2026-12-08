@@ -245,4 +245,6 @@ const byKeyName = async (docList, key, collname, req, skipAudit, res, next) => {
 
 exports.byKeyName = byKeyName;
 exports.bulkUpdate = bulkUpdate;
-exports.byId = (list, collname, req, skipAudit, res, next) => byKeyName(list, '_id', collname, req, skipAudit, res, next);
+exports.byId = async (list, collname, req, skipAudit, res, next) => {
+    return await byKeyName(list, '_id', collname, req, skipAudit, res, next);
+}

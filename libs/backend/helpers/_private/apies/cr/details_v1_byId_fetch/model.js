@@ -7,5 +7,6 @@ module.exports = async (req, routeConf, globalConf) => {
         name:req.helpers.json.val(mconf, 'name'),
         query:req.helpers.json.val(mconf, 'query.byId'),
         response:req.helpers.json.val(mconf, 'response'),
+        signature:req.helpers.json.val(mconf, 'signature')
     }
 }

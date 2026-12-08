@@ -185,12 +185,43 @@ const status = async (req, extra) => {
     }), (extra || {}));
 }
 
+const assignee = {
+    phaseRole: async (req, extra) => {
+        return req.helpers.json.merge(await validation.build(req, 'universal.enums', {
+            "checks": {
+                "required": {
+                    "value": "required"
+                },
+                "regex": {
+                    "value": await req.helpers.enums.builder.async.init(req, ['cr.assignePhaseRole.list'], { node: 'id', regex: true })
+                }
+            }
+        }), (extra || {}))
+    },
+    comment: async (req, extra) => {
+        return req.helpers.json.merge(await validation.build(req, 'universal.text.title', {
+            "checks": {
+                "minlength": {
+                    "value": 4
+                },
+                "maxlength": {
+                    "value": 2000
+                },
+                "required": {
+                    "value": "required"
+                }
+            }
+        }), (extra || {}))
+    }
+}
+
 exports.risk = risk;
 exports.title = title;
 exports.phase = phase;
 exports.status = status;
 exports.service = service;
 exports.summary = summary;
+exports.assignee = assignee;
 exports.rollback = rollback;
 exports.description = description;
 exports.compile = require('./compile');
