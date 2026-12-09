@@ -71,13 +71,7 @@ const init = async (req, res, next) => {
             return req.helpers.express.response.noResult(req, res, next, {});
         }
     } else {
-        return req.helpers.express.response.getRespByCode(400, req, res, next, {
-            data: {
-                body: {
-                    dependsOn: depOn.data
-                }
-            }
-        });
+        return req.helpers.express.response.getRespByCode(400, req, res, next, {});
     }
 }
 
